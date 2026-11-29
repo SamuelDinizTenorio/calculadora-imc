@@ -36,7 +36,7 @@ public class IMCCli {
             } catch (NumberFormatException e) {
                 out.println("Opção inválida! Digite um número correspondente ao menu.");
             }catch (RuntimeException e) {
-                out.println("Ocerreu um erro inesperado. Por favor tente novamente mais tarde.");
+                out.println("Ocerreu um erro inesperado. Por favor, tente novamente mais tarde.");
             }
     
             if (option != 0) {
