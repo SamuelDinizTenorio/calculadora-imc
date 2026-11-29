@@ -132,8 +132,10 @@ class IMCCliIT {
 
             assertThat(getOutput())
                 .contains("Resultado do IMC de João:")
+                .contains(String.format("IMC: %.2f", 27.68))
                 .contains("Classificação: Sobrepeso")
                 .contains("Resultado do IMC de Maria:")
+                .contains(String.format("IMC: %.2f", 22.49))
                 .contains("Classificação: Peso normal")
                 .contains("Encerrando calculadora de IMC...");
         }
@@ -167,6 +169,7 @@ class IMCCliIT {
                     "Peso inválido! Informe um número finito maior que zero (em kg).",
                     "Altura inválida! Informe um número finito maior que zero (em metros).",
                     "Resultado do IMC de Maria:",
+                    String.format("IMC: %.2f", 27.68),
                     "Classificação: Sobrepeso",
                     "Encerrando calculadora de IMC..."
                 );
@@ -196,6 +199,7 @@ class IMCCliIT {
                     "Opção inválida! Digite um número correspondente ao menu.",
                     "Opção não reconhecida! Escolha uma opção disponível no menu.",
                     "Resultado do IMC de Carlos:",
+                    String.format("IMC: %.2f", 22.86),
                     "Classificação: Peso normal",
                     "Encerrando calculadora de IMC..."
                 );
