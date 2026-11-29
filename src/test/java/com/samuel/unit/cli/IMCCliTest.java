@@ -464,7 +464,7 @@ class IMCCliTest {
         void shouldHandleUnexpectedExceptionFromService() {
             // Arrange
             String simulatedInput = "1\nJoão\n70.0\n1.75\n\n0\n";
-            String errorMessage = "Ocerreu um erro inesperado. Por favor tente novamente mais tarde.";
+            String errorMessage = "Ocerreu um erro inesperado. Por favor, tente novamente mais tarde.";
 
             IMCCli cli = createCliWithInput(simulatedInput);
 
