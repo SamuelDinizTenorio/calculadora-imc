@@ -1,0 +1,85 @@
+name: CI - Build, Test & Coverage
+
+permissions: 
+  contents: read
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+    branches:
+      - main
+  workflow_dispatch:
+
+jobs:
+  test:
+    name: Unit & Integration Tests (JaCoCo)
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          java-version: '17'
+          distribution: 'temurin'
+          cache: 'maven'
+
+      - name: Run Unit and Integration Tests with JaCoCo
+        run: mvn -B clean verify
+
+      - name: Publish JaCoCo Coverage Summary
+        if: always() && hashFiles('target/site/jacoco/jacoco.csv') != ''
+        run: |
+          python3 - << 'EOF' >> $GITHUB_STEP_SUMMARY
+          import csv
+
+          with open('target/site/jacoco/jacoco.csv', mode='r') as f:
+              reader = csv.DictReader(f)
+              print('### 📊 JaCoCo Code Coverage Summary\n')
+              print('| Package | Class | Instructions | Branches | Lines |')
+              print('|---|---|---|---|---|')
+              total_im = total_ic = total_bm = total_bc = total_lm = total_lc = 0
+              for row in reader:
+                  pkg = row['PACKAGE']
+                  cls = row['CLASS']
+                  im, ic = int(row['INSTRUCTION_MISSED']), int(row['INSTRUCTION_COVERED'])
+                  bm, bc = int(row['BRANCH_MISSED']), int(row['BRANCH_COVERED'])
+                  lm, lc = int(row['LINE_MISSED']), int(row['LINE_COVERED'])
+
+                  total_im += im; total_ic += ic
+                  total_bm += bm; total_bc += bc
+                  total_lm += lm; total_lc += lc
+
+                  inst_pct = f'{(ic / (im + ic) * 100):.1f}%' if (im + ic) > 0 else 'N/A'
+                  branch_pct = f'{(bc / (bm + bc) * 100):.1f}%' if (bm + bc) > 0 else 'N/A'
+                  line_pct = f'{(lc / (lm + lc) * 100):.1f}%' if (lm + lc) > 0 else 'N/A'
+
+                  print(f'| `{pkg}` | **{cls}** | {inst_pct} ({ic}/{im+ic}) | {branch_pct} ({bc}/{bm+bc}) | {line_pct} ({lc}/{lm+lc}) |')
+
+              total_inst = f'{(total_ic / (total_im + total_ic) * 100):.1f}%' if (total_im + total_ic) > 0 else 'N/A'
+              total_branch = f'{(total_bc / (total_bm + total_bc) * 100):.1f}%' if (total_bm + total_bc) > 0 else 'N/A'
+              total_line = f'{(total_lc / (total_lm + total_lc) * 100):.1f}%' if (total_lm + total_lc) > 0 else 'N/A'
+              print(f'| **Total** | - | **{total_inst}** ({total_ic}/{total_im+total_ic}) | **{total_branch}** ({total_bc}/{total_bm+total_bc}) | **{total_line}** ({total_lc}/{total_lm+total_lc}) |')
+          EOF
+
+      - name: Upload JaCoCo Coverage Report
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: jacoco-coverage-report
+          path: target/site/jacoco/
+          retention-days: 14
+
+      - name: Upload Test Reports (Surefire & Failsafe)
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: test-reports
+          path: |
+            target/surefire-reports/
+            target/failsafe-reports/
+          retention-days: 14
