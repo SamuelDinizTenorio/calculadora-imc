@@ -28,31 +28,67 @@ import com.samuel.exception.InvalidDataException;
 import com.samuel.model.Person;
 import com.samuel.service.CalculateIMC;
 
+/**
+ * Unit tests for {@link IMCCli} verifying menu navigation, BMI calculation flows,
+ * input validation retries, and exception handling using mocked {@link CalculateIMC}
+ * and simulated console streams.
+ */
 @ExtendWith(MockitoExtension.class)
 @DisplayName("IMC CLI Unit Tests")
 class IMCCliTest {
 
+    /**
+     * Mocked BMI calculation service used to isolate CLI behavior from calculation logic.
+     */
     @Mock
     private CalculateIMC calculateIMC;
 
+    /**
+     * Captures raw UTF-8 bytes written to the simulated output stream.
+     */
     private ByteArrayOutputStream outputStream;
+
+    /**
+     * Print stream wrapping {@link #outputStream} to capture CLI console output.
+     */
     private PrintStream printStream;
 
+    /**
+     * Initializes a fresh UTF-8 output capture stream before each test execution.
+     */
     @BeforeEach
     void setUp() {
         outputStream = new ByteArrayOutputStream();
         printStream = new PrintStream(outputStream, true, StandardCharsets.UTF_8);
     }
 
+    /**
+     * Creates an {@link IMCCli} instance wired to simulated input lines, the test
+     * output stream, and the mocked {@link CalculateIMC} service.
+     *
+     * @param input simulated user input sequence to feed into standard input
+     * @return a configured {@link IMCCli} instance under test
+     */
     private IMCCli createCliWithInput(String input) {
         ByteArrayInputStream inputStream = new ByteArrayInputStream(input.getBytes(StandardCharsets.UTF_8));
         return new IMCCli(inputStream, printStream, calculateIMC);
     }
 
+    /**
+     * Decodes and returns all CLI output captured during the current test.
+     *
+     * @return captured output string encoded in UTF-8
+     */
     private String getOutput() {
         return outputStream.toString(StandardCharsets.UTF_8);
     }
 
+    /**
+     * Verifies a single call to {@code calculateIMC.getResult(...)} and captures
+     * the {@link Person} argument passed to it.
+     *
+     * @return the {@link Person} instance passed to {@link CalculateIMC#getResult(Person)}
+     */
     private Person capturePerson() {
         ArgumentCaptor<Person> captor =
             ArgumentCaptor.forClass(Person.class);
@@ -62,6 +98,12 @@ class IMCCliTest {
         return captor.getValue();
     }
 
+    /**
+     * Builds a sample normal-weight BMI result string for the given person name.
+     *
+     * @param name the person's name to include in the expected message
+     * @return formatted expected BMI output string
+     */
     private String expectedResult(String name) {
         String expectedClassification = 
                 IMCClassification.NORMAL_WEIGHT.getDescription();
