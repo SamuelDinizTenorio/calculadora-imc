@@ -19,11 +19,25 @@ import java.util.stream.Stream;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+/**
+ * Integration tests verifying {@link IMCCli} behavior end-to-end with a real
+ * {@link CalculateIMC} instance and simulated console input/output streams.
+ */
 @DisplayName("IMC CLI Integration Tests")
 class IMCCliIT {
 
+    /**
+     * Captures UTF-8 output written by the CLI during test execution.
+     */
     private ByteArrayOutputStream output;
 
+    /**
+     * Creates an {@link IMCCli} instance wired to the supplied simulated input
+     * and a fresh UTF-8 output capture stream.
+     *
+     * @param input simulated user keystrokes and lines to feed into standard input
+     * @return a configured {@link IMCCli} instance ready to run
+     */
     private IMCCli createCli(String input) {
         var in = new ByteArrayInputStream(
             input.getBytes(StandardCharsets.UTF_8)
@@ -35,6 +49,11 @@ class IMCCliIT {
         return new IMCCli(in, out, new CalculateIMC());
     }
 
+    /**
+     * Returns all output captured so far decoded as UTF-8.
+     *
+     * @return the captured CLI console output string
+     */
     private String getOutput() {
         return output.toString(StandardCharsets.UTF_8);
     }
